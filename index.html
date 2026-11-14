@@ -14,7 +14,25 @@
     <link rel="stylesheet" href="/src/glb-preview.css" />
   </head>
   <body>
-    <header><div><span class="eyebrow">GLB VIEWER / MODEL PREVIEW</span><h1>GLB 模型预览</h1></div></header>
+    <header>
+      <div><span class="eyebrow">GLB VIEWER / MODEL PREVIEW</span><h1>GLB 模型预览</h1></div>
+      <div class="help-guide">
+        <button id="help-trigger" class="help-trigger" type="button" title="帮助说明" aria-label="帮助说明" aria-expanded="false" aria-controls="help-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.8-2.4 2-2.4 3.7M12 17.5h.01" /></svg></button>
+        <section id="help-panel" class="help-panel" aria-labelledby="help-title" hidden>
+          <div class="help-heading"><div><span class="eyebrow">GLB VIEWER / GUIDE</span><h2 id="help-title">GLB Viewer · 帮助说明</h2></div><button id="help-close" class="help-close" type="button" aria-label="关闭帮助说明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button></div>
+          <p class="help-intro">选择本机或在线 GLB，查看模型、材质与动画。</p>
+          <dl class="help-features">
+            <div><dt>选择模型</dt><dd>通过“选择文件夹”“选择文件”或“在线链接”导入 GLB，也可以把本机 GLB 拖入页面。选择文件夹后，点击列表中的模型开始预览。</dd></div>
+            <div><dt>查找与整理</dt><dd>搜索文件名或相对路径；切换列表、图标视图。移除条目或清空列表只影响当前页面，不会删除模型文件。</dd></div>
+            <div><dt>查看模型</dt><dd>拖动旋转，滚轮缩放，右键拖动平移；顶部按钮可自动旋转或重置视角。单击模型可高亮材质区域，单击空白处取消。</dd></div>
+            <div><dt>播放动画</dt><dd>模型包含动画时，场景顶部会出现播放按钮，可播放或暂停第一个动画片段。</dd></div>
+            <div><dt>在线链接</dt><dd>成功打开的地址会保存在本机的最近访问记录中；预览在线模型时，可点击模型地址旁的图标复制链接。远程站点需允许跨域读取。</dd></div>
+            <div><dt>调整布局</dt><dd>桌面端可拖动模型列表与预览之间的分隔线，或聚焦分隔线后按左右方向键调整宽度。</dd></div>
+          </dl>
+          <div class="help-qr"><img src="./help-qr.svg" width="112" height="112" alt="扫码访问 GLB Viewer" /><div><h3>在手机上打开 GLB Viewer</h3><p>扫描二维码，访问在线预览页面。</p><a href="https://yotooapp.com/glbviewer/">yotooapp.com/glbviewer/</a></div></div>
+        </section>
+      </div>
+    </header>
     <main>
       <aside aria-label="模型文件">
         <section class="sources">

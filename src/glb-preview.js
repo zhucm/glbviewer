@@ -12,6 +12,29 @@ const autoRotate = $('auto-rotate');
 const animationButton = $('animation-play');
 const copyModelUrl = $('copy-model-url');
 const copyUrlFeedback = $('copy-url-feedback');
+const helpTrigger = $('help-trigger');
+const helpPanel = $('help-panel');
+function closeHelp(restoreFocus = false) {
+  helpPanel.hidden = true;
+  helpTrigger.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) helpTrigger.focus();
+}
+helpTrigger.addEventListener('click', () => {
+  if (!helpPanel.hidden) return closeHelp();
+  helpPanel.hidden = false;
+  helpTrigger.setAttribute('aria-expanded', 'true');
+  $('help-close').focus();
+});
+$('help-close').addEventListener('click', () => closeHelp(true));
+document.addEventListener('pointerdown', (event) => {
+  if (!helpPanel.hidden && !event.target.closest('.help-guide')) closeHelp();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !helpPanel.hidden) {
+    event.preventDefault();
+    closeHelp(true);
+  }
+});
 let copyFeedbackTimer;
 function hideCopyFeedback() {
   clearTimeout(copyFeedbackTimer);
