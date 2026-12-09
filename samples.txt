@@ -1,0 +1,18 @@
+1. 牛油果（简单静态，很小）
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/Avocado.glb`
+2. 破损头盔（经典 PBR，常用测试）
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/DamagedHelmet.glb`
+3. 狐狸（带动画！适合测试动画播放）
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/Fox.glb`
+4. 鞋子（材质变体 variants，测试多材质切换）
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/MaterialsVariantsShoe.glb`
+5. 玩具小车
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/ToyCar.glb`
+6. 灯笼
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/Lantern.glb`
+7、士兵动画模型
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/Soldier.glb`
+8、Boombox 收音机
+`https://zhuchuanming.oss-cn-hangzhou.aliyuncs.com/glbs/boombox.glb`
+
+

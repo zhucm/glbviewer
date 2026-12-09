@@ -8,6 +8,7 @@ const main = document.querySelector('main');
 const sidebar = main.querySelector('aside');
 const splitter = $('splitter');
 const viewport = $('viewport');
+const sampleGallery = $('sample-gallery');
 const autoRotate = $('auto-rotate');
 const animationButton = $('animation-play');
 const copyModelUrl = $('copy-model-url');
@@ -419,38 +420,44 @@ function showList() {
   return firstEntry;
 }
 
+function resetPreview() {
+  ++request;
+  selected = null;
+  sampleGallery.hidden = false;
+  clearPartSelection();
+  resetAnimation();
+  if (model) { scene.remove(model); release(model); model = null; }
+  $('model-name').textContent = '尚未选择模型';
+  $('model-path').textContent = '';
+  copyModelUrl.hidden = true;
+  hideCopyFeedback();
+  $('model-info').textContent = '';
+  $('reset-view').disabled = true;
+  autoRotate.disabled = true;
+  autoRotating = false;
+  autoRotate.setAttribute('aria-pressed', 'false');
+  lastFrameTime = 0;
+  $('status').className = '';
+  $('status').textContent = '';
+}
+
 function removeEntry(entry) {
   const index = entries.indexOf(entry);
   if (index < 0) return;
   entries.splice(index, 1);
   if (selected === entry) {
-    ++request;
-    selected = null;
-    clearPartSelection();
-    resetAnimation();
-    if (model) { scene.remove(model); release(model); model = null; }
-    $('model-name').textContent = '尚未选择模型';
-    $('model-path').textContent = '';
-    copyModelUrl.hidden = true;
-    hideCopyFeedback();
-    $('model-info').textContent = '';
-    $('reset-view').disabled = true;
-    autoRotate.disabled = true;
-    autoRotating = false;
-    autoRotate.setAttribute('aria-pressed', 'false');
-    lastFrameTime = 0;
-    $('status').className = '';
-    $('status').textContent = entries.length ? '选择左侧文件，预览模型形状与材质' : '选择文件夹、文件或在线链接，开始预览';
+    resetPreview();
     render();
   }
   for (const url of [entry.url, entry.thumbnailUrl]) if (urls.delete(url)) URL.revokeObjectURL(url);
   showList();
 }
 
-async function select(entry) {
+async function select(entry, { sample = false } = {}) {
   const current = ++request;
   const pendingRemote = entry.remote && !entries.includes(entry);
   selected = entry;
+  sampleGallery.hidden = true;
   clearPartSelection();
   resetAnimation();
   const parts = entry.path.split('/');
@@ -531,18 +538,13 @@ async function select(entry) {
     if (entry.remote) rememberUrl(entry.url);
   } catch (error) {
     if (current !== request || disposed) return;
-    if (pendingRemote) {
-      selected = null;
-      $('model-name').textContent = '尚未选择模型';
-      $('model-path').textContent = '';
-      copyModelUrl.hidden = true;
-      hideCopyFeedback();
-      $('model-info').textContent = '';
+    if (pendingRemote || sample) {
+      resetPreview();
       showList();
     }
     $('status').className = 'error';
     $('status').textContent = `加载失败：${error.message || '请检查文件或路径'}。可选择其他模型继续预览。`;
-    if (entry.remote) {
+    if (entry.remote && !sample) {
       if (!$('url-dialog').open) $('url-dialog').showModal();
       $('url-error').textContent = `加载失败：${error.message || '请检查地址或跨域设置'}。`;
       $('url-error').hidden = false;
@@ -553,28 +555,13 @@ async function select(entry) {
 
 function setEntries(next, previewFirst = false) {
   ++sourceRequest;
-  ++request;
-  selected = null;
-  clearPartSelection();
-  resetAnimation();
-  if (model) { scene.remove(model); release(model); model = null; }
+  resetPreview();
   for (const url of urls) URL.revokeObjectURL(url);
   urls.clear();
   openFolders.clear();
   entries = next.sort((a, b) => a.path.localeCompare(b.path, 'zh-CN', { numeric: true }));
   $('search').value = '';
-  $('model-name').textContent = '尚未选择模型';
-  $('model-path').textContent = '';
-  copyModelUrl.hidden = true;
-  hideCopyFeedback();
-  $('model-info').textContent = '';
-  $('reset-view').disabled = true;
-  autoRotate.disabled = true;
-  autoRotating = false;
-  autoRotate.setAttribute('aria-pressed', 'false');
-  lastFrameTime = 0;
-  $('status').className = '';
-  $('status').textContent = entries.length ? '选择左侧文件，预览模型形状与材质' : '未找到 GLB 文件';
+  if (!entries.length) $('status').textContent = '未找到 GLB 文件';
   const first = showList();
   render();
   if (previewFirst && first) select(first);
@@ -678,9 +665,17 @@ window.addEventListener('drop', async (event) => {
   else showList();
 });
 
+$('back-to-samples').addEventListener('click', () => {
+  ++sourceRequest;
+  resetPreview();
+  showList();
+  render();
+  sampleGallery.querySelector('.sample-card').focus();
+});
+
 $('clear-list').addEventListener('click', () => {
   setEntries([]);
-  $('status').textContent = '选择文件夹、文件或在线链接，开始预览';
+  $('status').textContent = '';
 });
 
 const recentUrlKey = 'glbviewer.recentUrls';
@@ -689,15 +684,19 @@ try {
   const saved = JSON.parse(localStorage.getItem(recentUrlKey) || '[]');
   if (Array.isArray(saved)) recentUrls = [...new Set(saved.filter((url) => typeof url === 'string' && /^https?:\/\//i.test(url)))].slice(0, 10);
 } catch { /* Recent URLs remain available for this session if storage is blocked. */ }
-function openRemoteUrl(href) {
+function openRemoteUrl(href, sampleName) {
   const url = new URL(href);
   const name = url.pathname.split('/').pop() || 'online.glb';
   $('url-dialog').close();
   ++sourceRequest;
-  const entry = entries.find((item) => item.remote && item.url === url.href) || { name, path: name, url: url.href, remote: true };
+  const entry = entries.find((item) => item.remote && item.url === url.href) || { name: sampleName || name, path: name, url: url.href, remote: true };
   $('search').value = '';
-  select(entry);
+  select(entry, { sample: Boolean(sampleName) });
 }
+sampleGallery.addEventListener('click', (event) => {
+  const card = event.target.closest('.sample-card');
+  if (card) openRemoteUrl(card.dataset.url, card.querySelector('strong').textContent);
+});
 function renderRecentUrls() {
   $('recent-urls').hidden = !recentUrls.length;
   $('recent-url-list').replaceChildren(...recentUrls.map((url) => {
